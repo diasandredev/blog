@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostListItem from '../../components/PostListItem.astro';
+import {
+  getAllTags,
+  getPublishedPosts,
+  slugifyTag,
+  type BlogPost,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = getAllTags(posts);
+
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: {
+      tagName: tag.name,
+      posts: posts.filter((p) =>
+        p.data.tags.some((t) => slugifyTag(t) === tag.slug),
+      ),
+    },
+  }));
+}
+
+interface Props {
+  tagName: string;
+  posts: BlogPost[];
+}
+
+const { tagName, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`Tagged: ${tagName}`}
+  description={`Engineering articles tagged with ${tagName} by André Dias.`}
+  canonicalPath={`/tags/${slugifyTag(tagName)}`}
+>
+  <header class="mb-8 border-b border-[var(--border)] pb-6">
+    <nav
+      aria-label="Breadcrumb"
+      class="mb-3 flex items-center gap-2 text-xs text-[var(--text-muted)]"
+    >
+      <a href="/" class="transition-colors hover:text-[var(--text)]">Writing</a>
+      <span aria-hidden="true">/</span>
+      <a href="/tags" class="transition-colors hover:text-[var(--text)]">Topics</a>
+      <span aria-hidden="true">/</span>
+      <span>{tagName}</span>
+    </nav>
+
+    <div class="flex items-baseline justify-between gap-4">
+      <h1 class="text-sm font-semibold uppercase tracking-wider text-[var(--text)]">
+        {tagName}
+      </h1>
+      <span class="text-xs text-[var(--text-muted)]">
+        {posts.length} {posts.length === 1 ? 'article' : 'articles'}
+      </span>
+    </div>
+  </header>
+
+  <section>
+    <ul class="space-y-1">
+      {posts.map((post) => <PostListItem post={post} />)}
+    </ul>
+  </section>
+</BaseLayout>

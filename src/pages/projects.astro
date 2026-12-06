@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getSortedProjects } from '../lib/posts';
+
+const projects = await getSortedProjects();
+---
+
+<BaseLayout
+  title="Projects"
+  description="Open-source libraries, web applications, and engineering experiments built by André Dias."
+  canonicalPath="/projects"
+>
+  <header class="mb-8 border-b border-[var(--border)] pb-6">
+    <h1 class="text-sm font-semibold uppercase tracking-wider text-[var(--text)]">
+      Projects
+    </h1>
+    <p class="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+      Tools, web applications, and open-source libraries I build outside work.
+    </p>
+  </header>
+
+  <section class="grid gap-4 sm:grid-cols-2">
+    {projects.map((project) => <ProjectCard project={project} />)}
+  </section>
+</BaseLayout>

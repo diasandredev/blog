@@ -1,0 +1,13 @@
+{
+  "title": "Tempo",
+  "slug": "tempo",
+  "tagline": "Kotlin DSL for concise date parsing, conversion, and manipulation.",
+  "description": "An open-source Kotlin library providing ergonomic extension functions and a type-safe DSL over LocalDate, Instant, and YearMonth conversions.",
+  "url": "https://github.com/diasandre/tempo",
+  "repoUrl": "https://github.com/diasandre/tempo",
+  "logo": "/projects/tempo.png",
+  "logoBg": "#09090b",
+  "stack": ["Kotlin", "JVM", "DSL"],
+  "status": "Open Source",
+  "order": 3
+}

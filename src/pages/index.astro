@@ -1,0 +1,205 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectsDock from '../components/ProjectsDock.astro';
+import { SITE } from '../site.config';
+import {
+  formatDate,
+  formatDateISO,
+  getAllTags,
+  getPublishedPosts,
+  getSortedProjects,
+  type BlogPost,
+} from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const projects = await getSortedProjects();
+const tags = getAllTags(posts);
+
+// Group posts by formatted date (e.g. "JAN 25, 2026") like Flavio's clean index
+const groupedPosts = posts.reduce<Array<{ dateLabel: string; iso: string; items: BlogPost[] }>>(
+  (groups, post) => {
+    const iso = formatDateISO(post.data.date);
+    const dateLabel = formatDate(post.data.date).toUpperCase();
+    const existing = groups.find((g) => g.iso === iso);
+    if (existing) {
+      existing.items.push(post);
+    } else {
+      groups.push({ dateLabel, iso, items: [post] });
+    }
+    return groups;
+  },
+  [],
+);
+---
+
+<BaseLayout>
+  <!-- Compact Author Bio Strip (distinct from posts) -->
+  <section
+    aria-label="About the author"
+    class="mb-10 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-3.5"
+  >
+    <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+      <span class="font-medium text-[var(--text)]">{SITE.author.shortName}</span>
+      {' — '}
+      {SITE.author.role} at{' '}
+      <a
+        href={SITE.author.companyUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-[var(--text)] underline decoration-[var(--border-strong)] underline-offset-3 hover:text-[var(--accent)]"
+      >{SITE.author.company}</a>, based in {SITE.author.location}. {SITE.author.bioDetail}
+    </p>
+    <div
+      class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono-tech text-xs text-[var(--text-muted)]"
+    >
+      <a
+        href={SITE.social.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-[var(--text)]"
+      >
+        GitHub
+      </a>
+      <a
+        href={SITE.social.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-[var(--text)]"
+      >
+        LinkedIn
+      </a>
+      <a
+        href={SITE.social.resume}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-[var(--text)]"
+      >
+        Resume
+      </a>
+      <a href="/about" class="transition-colors hover:text-[var(--text)]">
+        About →
+      </a>
+    </div>
+  </section>
+
+  <!-- Writing -->
+  <section aria-labelledby="writing-heading">
+    <div class="mb-4 flex items-baseline justify-between gap-4">
+      <h1
+        id="writing-heading"
+        class="font-mono-tech text-sm font-semibold uppercase tracking-wider text-[var(--text)]"
+      >
+        Writing
+      </h1>
+      {
+        tags.length > 0 && (
+          <a
+            href="/tags"
+            class="font-mono-tech text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+          >
+            Topics ({tags.length}) →
+          </a>
+        )
+      }
+    </div>
+
+    <!-- Inline filter input (Flavio-style) -->
+    <div class="mb-7">
+      <input
+        id="inline-post-filter"
+        type="search"
+        placeholder={`Search ${posts.length} articles...`}
+        aria-label="Filter articles"
+        autocomplete="off"
+        class="w-full rounded-md border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 py-2.5 font-mono-tech text-xs text-[var(--text)] placeholder-[var(--text-muted)] outline-none transition-colors focus:border-[var(--border-strong)]"
+      />
+    </div>
+
+    <div id="posts-grouped-list" class="space-y-6">
+      {
+        groupedPosts.map((group) => (
+          <div class="post-date-group" data-group>
+            <time
+              datetime={group.iso}
+              class="mb-2 block font-mono-tech text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]"
+            >
+              {group.dateLabel}
+            </time>
+            <ul class="space-y-1.5">
+              {group.items.map((post) => (
+                <li
+                  class="post-row flex items-baseline justify-between gap-4"
+                  data-search={`${post.data.title} ${post.data.topic} ${post.data.tags.join(' ')}`.toLowerCase()}
+                >
+                  <div class="flex items-baseline gap-2.5 min-w-0">
+                    <span
+                      class="font-mono-tech text-xs text-[var(--text-muted)] select-none"
+                      aria-hidden="true"
+                    >
+                      -
+                    </span>
+                    <a
+                      href={`/${post.data.slug}`}
+                      class="text-[15px] font-normal text-[var(--accent)] underline decoration-[var(--accent)]/40 underline-offset-4 transition-colors hover:text-[var(--accent-hover)] hover:decoration-[var(--accent-hover)]"
+                    >
+                      {post.data.title}
+                    </a>
+                  </div>
+                  <span class="hidden shrink-0 font-mono-tech text-[11px] text-[var(--text-muted)] sm:inline">
+                    {post.data.topic}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    <p
+      id="inline-filter-empty"
+      class="hidden py-6 font-mono-tech text-xs text-[var(--text-muted)]"
+    >
+      No matching articles found.
+    </p>
+  </section>
+
+  <!-- Projects Dock (refined from previous site) -->
+  <section
+    class="mt-14 pt-2"
+    aria-labelledby="projects-heading"
+  >
+    <ProjectsDock projects={projects} />
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const input = document.getElementById('inline-post-filter');
+    const groups = document.querySelectorAll('[data-group]');
+    const emptyMsg = document.getElementById('inline-filter-empty');
+    if (!input) return;
+
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      let visibleTotal = 0;
+
+      groups.forEach((group) => {
+        const rows = group.querySelectorAll('.post-row');
+        let visibleInGroup = 0;
+        rows.forEach((row) => {
+          const hay = row.getAttribute('data-search') || '';
+          const match = !q || hay.includes(q);
+          row.classList.toggle('hidden', !match);
+          if (match) {
+            visibleInGroup += 1;
+            visibleTotal += 1;
+          }
+        });
+        group.classList.toggle('hidden', visibleInGroup === 0);
+      });
+
+      emptyMsg?.classList.toggle('hidden', visibleTotal > 0);
+    });
+  })();
+</script>

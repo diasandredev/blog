@@ -1,0 +1,33 @@
+---
+import { formatDate, formatDateISO, type BlogPost } from '../lib/posts';
+
+interface Props {
+  post: BlogPost;
+  showDate?: boolean;
+}
+
+const { post, showDate = true } = Astro.props;
+---
+
+<li class="flex items-baseline justify-between gap-4 py-1.5">
+  <div class="flex items-baseline gap-2.5 min-w-0">
+    <span class="font-mono-tech text-xs text-[var(--text-muted)] select-none" aria-hidden="true">-</span>
+    <a
+      href={`/${post.data.slug}`}
+      class="text-[15px] font-normal text-[var(--accent)] underline decoration-[var(--accent)]/40 underline-offset-4 transition-colors hover:text-[var(--accent-hover)] hover:decoration-[var(--accent-hover)]"
+    >
+      {post.data.title}
+    </a>
+  </div>
+
+  {
+    showDate && (
+      <time
+        datetime={formatDateISO(post.data.date)}
+        class="shrink-0 font-mono-tech text-xs text-[var(--text-muted)]"
+      >
+        {formatDate(post.data.date)}
+      </time>
+    )
+  }
+</li>
