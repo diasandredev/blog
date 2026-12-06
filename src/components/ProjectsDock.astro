@@ -1,0 +1,67 @@
+---
+import type { ProjectEntry } from '../lib/posts';
+
+interface Props {
+  projects: ProjectEntry[];
+}
+
+const { projects } = Astro.props;
+---
+
+<div
+  class="rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-5"
+>
+  <div class="mb-4 flex items-center justify-between gap-4">
+    <h2
+      id="projects-heading"
+      class="font-mono-tech text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]"
+    >
+      Projects
+    </h2>
+    <a
+      href="/projects"
+      class="font-mono-tech text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+    >
+      Details →
+    </a>
+  </div>
+
+  <div class="grid grid-cols-3 gap-4 sm:grid-cols-5">
+    {
+      projects.map((project) => (
+        <a
+          href={project.data.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group relative flex flex-col items-center text-center focus:outline-none"
+        >
+          {/* Floating tooltip on hover */}
+          <span
+            role="tooltip"
+            class="pointer-events-none absolute -top-10 left-1/2 z-20 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1 font-mono-tech text-[11px] text-[var(--text)] opacity-0 shadow-lg transition-all duration-150 group-hover:-top-11 group-hover:opacity-100 sm:block"
+          >
+            {project.data.tagline}
+          </span>
+
+          <div
+            class="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] shadow-xs transition-all duration-200 group-hover:-translate-y-1 group-hover:border-[var(--border-strong)] group-hover:shadow-md"
+            style={`background-color: ${project.data.logoBg};`}
+          >
+            <img
+              src={project.data.logo}
+              alt={`${project.data.title} logo`}
+              width="56"
+              height="56"
+              loading="lazy"
+              class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+            />
+          </div>
+
+          <span class="mt-2.5 max-w-full truncate font-mono-tech text-[11px] font-medium text-[var(--text-secondary)] transition-colors group-hover:text-[var(--text)]">
+            {project.data.title.toLowerCase()}
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</div>

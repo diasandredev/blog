@@ -1,0 +1,47 @@
+---
+import { SITE } from '../site.config';
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-auto border-t border-[var(--border)]">
+  <div
+    class="mx-auto flex max-w-4xl flex-col items-start justify-between gap-4 px-5 py-8 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center sm:px-6"
+  >
+    <p class="font-mono-tech">
+      © {year} {SITE.author.name}. All rights reserved.
+    </p>
+
+    <div class="flex flex-wrap items-center gap-4 font-mono-tech">
+      <a
+        href={SITE.social.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-[var(--text)]"
+      >
+        GitHub
+      </a>
+      <a
+        href={SITE.social.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-[var(--text)]"
+      >
+        LinkedIn
+      </a>
+      <a
+        href={SITE.social.resume}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-[var(--text)]"
+      >
+        Resume
+      </a>
+      <a href="/rss.xml" class="transition-colors hover:text-[var(--text)]">
+        RSS
+      </a>
+      <a href="/llms.txt" class="transition-colors hover:text-[var(--text)]">
+        llms.txt
+      </a>
+    </div>
+  </div>
+</footer>

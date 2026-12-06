@@ -1,0 +1,13 @@
+{
+  "title": "Next Stop",
+  "slug": "next-stop",
+  "tagline": "Collaborative travel planner combining a Kanban itinerary with a context-aware map.",
+  "description": "A spatial trip planning application that pairs a day-by-day Kanban board with synchronized MapLibre GL routing, accommodation anchoring, real-time Firebase collaboration, and offline PDF export.",
+  "url": "https://next-stop-planner.netlify.app",
+  "logo": "/projects/next-stop.png",
+  "logoBg": "#09090b",
+  "stack": ["React", "TypeScript", "MapLibre GL", "TanStack Query", "Firebase"],
+  "status": "Active",
+  "order": 2,
+  "relatedPostSlug": "introducing-next-stop-travel-planner"
+}

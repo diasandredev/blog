@@ -1,0 +1,13 @@
+{
+  "title": "Waiter",
+  "slug": "waiter",
+  "tagline": "AI-powered restaurant recommendations (currently undergoing a redesign).",
+  "description": "An experimental recommendation engine for discovering restaurants based on context and preferences, currently being redesigned and rebuilt.",
+  "url": "https://github.com/diasandre/waiter",
+  "repoUrl": "https://github.com/diasandre/waiter",
+  "logo": "/projects/waiter.png",
+  "logoBg": "#09090b",
+  "stack": ["AI", "TypeScript"],
+  "status": "In Redesign",
+  "order": 5
+}

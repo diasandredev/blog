@@ -1,0 +1,24 @@
+backend:
+  name: github
+  repo: diasandredev/blog
+  branch: main
+
+media_folder: public/img
+public_folder: /img
+
+collections:
+  - name: blog
+    label: Blog Posts
+    folder: src/content/blog
+    create: true
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    fields:
+      - { label: 'Title', name: 'title', widget: 'string' }
+      - { label: 'Summary (SEO & Subtitle)', name: 'description', widget: 'text' }
+      - { label: 'URL Slug', name: 'slug', widget: 'string', hint: 'Example: kotlin-null-safety (no leading slash)' }
+      - { label: 'Publish Date', name: 'date', widget: 'datetime' }
+      - { label: 'Updated Date', name: 'updatedDate', widget: 'datetime', required: false }
+      - { label: 'Topic', name: 'topic', widget: 'string', default: 'Engineering' }
+      - { label: 'Tags', name: 'tags', widget: 'list', required: false }
+      - { label: 'Draft', name: 'draft', widget: 'boolean', default: false }
+      - { label: 'Body', name: 'body', widget: 'markdown' }

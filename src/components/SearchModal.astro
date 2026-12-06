@@ -1,0 +1,191 @@
+<div
+  id="search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Search posts"
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-black/50 px-4 pt-[12vh] backdrop-blur-xs"
+>
+  <div
+    class="w-full max-w-xl overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] shadow-2xl"
+  >
+    <div class="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
+      <svg
+        class="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Search articles, topics, or tags..."
+        autocomplete="off"
+        class="w-full bg-transparent text-sm text-[var(--text)] placeholder-[var(--text-muted)] outline-none"
+      />
+      <kbd
+        class="rounded border border-[var(--border)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--text-muted)]"
+      >
+        ESC
+      </kbd>
+    </div>
+
+    <div
+      id="search-results"
+      class="max-h-[55vh] divide-y divide-[var(--border)] overflow-y-auto"
+    >
+      <p class="px-4 py-6 text-center text-xs text-[var(--text-muted)]">
+        Type to search published articles...
+      </p>
+    </div>
+
+    <div
+      class="hidden items-center justify-between border-t border-[var(--border)] px-4 py-2 text-[11px] text-[var(--text-muted)] sm:flex"
+    >
+      <span>↑↓ navigate · ↵ open</span>
+      <span>ESC close</span>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const modal = document.getElementById('search-modal');
+    const trigger = document.getElementById('search-trigger');
+    const input = document.getElementById('search-input');
+    const resultsEl = document.getElementById('search-results');
+    if (!modal || !input || !resultsEl) return;
+
+    let index = null;
+    let activeIdx = 0;
+
+    async function loadIndex() {
+      if (index) return index;
+      try {
+        const res = await fetch('/search.json');
+        index = await res.json();
+      } catch {
+        index = [];
+      }
+      return index;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateHighlight() {
+      const items = resultsEl.querySelectorAll('[data-search-item]');
+      items.forEach((el, idx) => {
+        const selected = idx === activeIdx;
+        el.classList.toggle('bg-[var(--bg-subtle)]', selected);
+        if (selected) {
+          el.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+
+    function render(items, query) {
+      activeIdx = 0;
+      if (!items.length) {
+        resultsEl.innerHTML = `<p class="px-4 py-6 text-center text-xs text-[var(--text-muted)]">No articles found for "${escapeHtml(query)}".</p>`;
+        return;
+      }
+
+      resultsEl.innerHTML = items
+        .map(
+          (item, idx) => `
+          <a
+            href="/${escapeHtml(item.slug)}"
+            data-search-item
+            data-index="${idx}"
+            class="block px-4 py-3 transition-colors hover:bg-[var(--bg-subtle)] ${idx === 0 ? 'bg-[var(--bg-subtle)]' : ''}"
+          >
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="text-sm font-medium text-[var(--text)]">${escapeHtml(item.title)}</span>
+              <span class="shrink-0 font-mono-tech text-[11px] text-[var(--text-muted)]">${escapeHtml(item.date)}</span>
+            </div>
+            <p class="mt-1 line-clamp-1 text-xs text-[var(--text-secondary)]">${escapeHtml(item.description)}</p>
+          </a>
+        `,
+        )
+        .join('');
+    }
+
+    async function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      const data = await loadIndex();
+      if (!input.value.trim()) {
+        render(data, '');
+      }
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    trigger?.addEventListener('click', openModal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.classList.contains('hidden')) openModal();
+        else closeModal();
+        return;
+      }
+
+      if (modal.classList.contains('hidden')) return;
+
+      const items = resultsEl.querySelectorAll('[data-search-item]');
+      if (e.key === 'Escape') {
+        closeModal();
+      } else if (e.key === 'ArrowDown' && items.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % items.length;
+        updateHighlight();
+      } else if (e.key === 'ArrowUp' && items.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + items.length) % items.length;
+        updateHighlight();
+      } else if (e.key === 'Enter' && items.length) {
+        const target = items[activeIdx];
+        if (target && target.getAttribute('href')) {
+          e.preventDefault();
+          window.location.href = target.getAttribute('href');
+        }
+      }
+    });
+
+    input.addEventListener('input', async () => {
+      const q = input.value.trim().toLowerCase();
+      const data = await loadIndex();
+      if (!q) {
+        render(data, '');
+        return;
+      }
+      const filtered = data.filter((item) => {
+        const haystack =
+          `${item.title} ${item.description} ${item.topic} ${item.tags.join(' ')}`.toLowerCase();
+        return haystack.includes(q);
+      });
+      render(filtered, q);
+    });
+  })();
+</script>

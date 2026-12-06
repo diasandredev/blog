@@ -1,0 +1,12 @@
+{
+  "title": "Text Tools",
+  "slug": "text-tools",
+  "tagline": "Fast browser utilities to normalize, clean, and format structured data lists.",
+  "description": "A zero-friction web utility for cleaning, deduplicating, normalizing, and reformatting plain-text lists and developer data snippets directly in the browser.",
+  "url": "https://dev-text-tools.netlify.app/",
+  "logo": "/projects/text-tools.png",
+  "logoBg": "#09090b",
+  "stack": ["TypeScript", "Web"],
+  "status": "Active",
+  "order": 4
+}

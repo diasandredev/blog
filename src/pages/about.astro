@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+
+const timeline = [
+  {
+    period: '2022 — Present',
+    company: 'iFood (iFood Pago)',
+    role: 'Software Engineering Specialist · Payout',
+    summary:
+      'Joined full-time in January 2022 and grew from Mid-level II to Specialist I. Technical leadership across ~30 engineers in Payments/Payout—architecting disbursement pipelines above 10,000 req/s with Kotlin, Java, Spring, Kafka, PostgreSQL, AWS, and Kubernetes.',
+  },
+  {
+    period: '2021',
+    company: 'iFood (via Dextra)',
+    role: 'Backend Engineer · Reconciliation',
+    summary:
+      'Worked on financial reconciliation—matching what iFood charges, what acquirers settle, and what closes in accounting. Built deep domain knowledge of money movement, acquirer flows, and divergence handling.',
+  },
+  {
+    period: '2020 — 2021',
+    company: 'Dextra / Banco Pan',
+    role: 'Backend Engineer · Java',
+    summary:
+      'Engineered Java backend services in a regulated banking environment—an early foundation in financial compliance and transactional reliability.',
+  },
+  {
+    period: '2018 — 2020',
+    company: 'Aurum',
+    role: 'Software Engineer · Kotlin & React',
+    summary:
+      'Product engineering turning point. Adopted Kotlin as my primary language alongside React, developed strong habits around code quality, reviews, and production ownership, and progressed to mid-level.',
+  },
+  {
+    period: '2017',
+    company: 'Paripassu',
+    role: 'Intern → Junior Engineer · Java & AngularJS',
+    summary:
+      'First role in tech in Florianópolis after leaving Information Systems at UFSC in 2016. Started as a Java/AngularJS intern and was promoted to junior engineer the same year.',
+  },
+];
+---
+
+<BaseLayout
+  title="About"
+  description={`About ${SITE.author.name} — ${SITE.author.role} at ${SITE.author.company}, based in ${SITE.author.location}.`}
+  canonicalPath="/about"
+>
+  <header class="mb-8 border-b border-[var(--border)] pb-6">
+    <h1 class="text-sm font-semibold uppercase tracking-wider text-[var(--text)]">
+      About
+    </h1>
+    <p class="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+      {SITE.author.name} — Backend Specialist with nearly a decade of experience
+      building financial and distributed systems, based in {SITE.author.location}.
+    </p>
+  </header>
+
+  <div class="editorial-prose">
+    <p>
+      I am currently a <strong>Software Engineering Specialist</strong> at{' '}
+      <a
+        href={SITE.author.companyUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >iFood</a>, working on the <strong>Payout</strong> domain inside{' '}
+      <strong>iFood Pago</strong>. I provide technical leadership across roughly
+      30 engineers in Payments, acting as a cross-team reference on architecture,
+      reliability, and technical direction.
+    </p>
+
+    <p>
+      Payout is where money leaves the platform—calculating, scheduling, and
+      executing disbursements for restaurants, couriers, and partners at volumes
+      above <strong>10,000 requests per second</strong>. In this domain, a bug is
+      never just a UI glitch; correctness, idempotency, reconciliation, and
+      auditability directly determine whether people get paid accurately and on
+      time.
+    </p>
+
+    <p>
+      My core production stack centers on <strong>Kotlin / Java</strong>,{' '}
+      <strong>Spring</strong>, <strong>Kafka</strong>,{' '}
+      <strong>PostgreSQL</strong>, <strong>AWS</strong>, and{' '}
+      <strong>Kubernetes</strong>. Outside backend infrastructure, I build
+      developer tooling and personal web applications with{' '}
+      <strong>TypeScript</strong> and <strong>React</strong>.
+    </p>
+
+    <h2>Internal Tooling &amp; Leverage</h2>
+    <p>
+      Alongside payments architecture, I invest in developer productivity tools
+      that multiply team output. One recent example is{' '}
+      <code>oh-my-ifood</code>, an orchestration plugin for OpenCode that I
+      designed and built internally—now adopted by <strong>50+ engineers</strong>{' '}
+      across multiple teams.
+    </p>
+
+    <h2>Experience</h2>
+    <div class="mt-2 divide-y divide-[var(--border)] border-b border-[var(--border)]">
+      {
+        timeline.map((item) => (
+          <div class="grid gap-1.5 py-5 sm:grid-cols-[145px_1fr] sm:gap-6">
+            <div class="pt-0.5 text-xs text-[var(--text-muted)]">
+              {item.period}
+            </div>
+            <div>
+              <div class="text-sm font-semibold text-[var(--text)]">
+                {item.company}
+              </div>
+              <div class="mt-0.5 text-xs text-[var(--text-muted)]">
+                {item.role}
+              </div>
+              <div class="mt-2 text-sm leading-relaxed text-[var(--text-body)]">
+                {item.summary}
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <h2>What I write about</h2>
+    <ul>
+      <li>
+        <strong>Payments &amp; distributed systems:</strong> production lessons
+        from high-throughput Kotlin, Kafka, Avro, and payout pipelines.
+      </li>
+      <li>
+        <strong>Developer tooling &amp; AI workflows:</strong> orchestration
+        patterns and practical engineering leverage.
+      </li>
+      <li>
+        <strong>Personal projects &amp; engineering challenges:</strong>{' '}
+        problems I ran into in production, architecture trade-offs, and software
+        I build outside work.
+      </li>
+    </ul>
+
+    <h2>Elsewhere</h2>
+    <ul>
+      <li>
+        <a href={SITE.social.github} target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>{' '}
+        — open-source libraries and side projects
+      </li>
+      <li>
+        <a
+          href={SITE.social.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          LinkedIn
+        </a>{' '}
+        — professional history
+      </li>
+      <li>
+        <a href={SITE.social.resume} target="_blank" rel="noopener noreferrer">
+          Resume (PDF)
+        </a>{' '}
+        — full CV
+      </li>
+      <li>
+        <a href="/rss.xml">RSS Feed</a> — subscribe to new articles
+      </li>
+    </ul>
+  </div>
+</BaseLayout>

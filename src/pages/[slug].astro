@@ -1,0 +1,363 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import { SITE } from '../site.config';
+import {
+  formatDate,
+  formatDateISO,
+  getPublishedPosts,
+  getReadingTime,
+  slugifyTag,
+  type BlogPost,
+} from '../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.data.slug },
+    props: {
+      post,
+      // posts are sorted DESC (newest first)
+      nextPost: index > 0 ? posts[index - 1] : null,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  post: BlogPost;
+  prevPost: BlogPost | null;
+  nextPost: BlogPost | null;
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const readingTime = getReadingTime(post.body);
+const postUrl = new URL(`/${post.data.slug}`, SITE.url).toString();
+const ogImagePath = `/og/${post.data.slug}.png`;
+const ogImageUrl = new URL(ogImagePath, SITE.url).toString();
+const markdownUrl = `/${post.data.slug}.md`;
+const hasToc = headings.filter((h) => h.depth >= 2 && h.depth <= 3).length >= 2;
+
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.data.title,
+  description: post.data.description,
+  image: {
+    '@type': 'ImageObject',
+    url: ogImageUrl,
+    width: 1200,
+    height: 630,
+  },
+  author: {
+    '@type': 'Person',
+    '@id': `${SITE.url}/#person`,
+    name: SITE.author.name,
+    url: `${SITE.url}/about`,
+  },
+  publisher: { '@id': `${SITE.url}/#person` },
+  isPartOf: { '@id': `${SITE.url}/#website` },
+  inLanguage: 'en',
+  articleSection: post.data.topic,
+  keywords: post.data.tags.join(', '),
+  datePublished: post.data.date.toISOString(),
+  dateModified: (post.data.updatedDate || post.data.date).toISOString(),
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': postUrl,
+  },
+};
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Writing',
+      item: `${SITE.url}/`,
+    },
+    ...(post.data.tags[0]
+      ? [
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: post.data.tags[0],
+            item: `${SITE.url}/tags/${slugifyTag(post.data.tags[0])}`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: post.data.title,
+            item: postUrl,
+          },
+        ]
+      : [
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: post.data.title,
+            item: postUrl,
+          },
+        ]),
+  ],
+};
+
+const xShareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(
+  post.data.title,
+)}&url=${encodeURIComponent(postUrl)}`;
+const linkedinShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
+  postUrl,
+)}`;
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  image={ogImagePath}
+  canonicalPath={`/${post.data.slug}`}
+  type="article"
+  publishedTime={post.data.date.toISOString()}
+  modifiedTime={(post.data.updatedDate || post.data.date).toISOString()}
+  markdownAlternate={markdownUrl}
+  jsonLd={[articleJsonLd, breadcrumbJsonLd]}
+>
+  <div class:list={[hasToc ? 'lg:flex lg:items-start lg:justify-between lg:gap-10' : '']}>
+    <article class="w-full max-w-[620px] min-w-0">
+      <!-- Breadcrumb -->
+      <nav
+        aria-label="Breadcrumb"
+        class="mb-6 flex items-center gap-2 font-mono-tech text-xs text-[var(--text-muted)]"
+      >
+        <a href="/" class="transition-colors hover:text-[var(--text)]">
+          Writing
+        </a>
+        <span aria-hidden="true">/</span>
+        <span>{post.data.topic}</span>
+      </nav>
+
+      <!-- Article Header -->
+      <header class="border-b border-[var(--border)] pb-7">
+        <h1
+          class="text-xl font-bold uppercase leading-snug tracking-wide text-[var(--text)] sm:text-2xl"
+        >
+          {post.data.title}
+        </h1>
+
+        <div
+          class="mt-4 flex flex-wrap items-center justify-between gap-4 font-mono-tech text-xs text-[var(--text-muted)]"
+        >
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>
+              By{' '}
+              <a
+                href="/about"
+                rel="author"
+                class="text-[var(--text)] hover:text-[var(--accent)]"
+              >
+                {SITE.author.shortName}
+              </a>
+            </span>
+            <span aria-hidden="true">·</span>
+            <time datetime={formatDateISO(post.data.date)}>
+              {formatDate(post.data.date)}
+            </time>
+            {
+              post.data.updatedDate && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Updated{' '}
+                    <time datetime={formatDateISO(post.data.updatedDate)}>
+                      {formatDate(post.data.updatedDate)}
+                    </time>
+                  </span>
+                </>
+              )
+            }
+            <span aria-hidden="true">·</span>
+            <span>{readingTime} min read</span>
+          </div>
+
+          <a
+            href={markdownUrl}
+            class="rounded border border-[var(--border)] px-2 py-0.5 text-[11px] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+            title="View raw Markdown version"
+          >
+            .md
+          </a>
+        </div>
+
+        {
+          post.data.tags.length > 0 && (
+            <div class="mt-4 flex flex-wrap gap-2">
+              {post.data.tags.map((tag) => (
+                <a
+                  href={`/tags/${slugifyTag(tag)}`}
+                  class="rounded border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono-tech text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+                >
+                  {tag}
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </header>
+
+      <!-- Article Body -->
+      <div class="editorial-prose mt-8">
+        <Content />
+      </div>
+
+      <!-- Share & Utilities -->
+      <div
+        class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-6 font-mono-tech text-xs text-[var(--text-muted)]"
+      >
+        <div class="flex flex-wrap items-center gap-4">
+          <span>Share:</span>
+          <a
+            href={xShareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]"
+          >
+            X / Twitter
+          </a>
+          <a
+            href={linkedinShareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]"
+          >
+            LinkedIn
+          </a>
+          <button
+            id="copy-link-btn"
+            type="button"
+            data-url={postUrl}
+            class="cursor-pointer text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]"
+          >
+            Copy link
+          </button>
+        </div>
+
+        <a
+          href={markdownUrl}
+          class="text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+        >
+          View as Markdown →
+        </a>
+      </div>
+
+      <!-- Prev / Next Navigation -->
+      {
+        (prevPost || nextPost) && (
+          <nav
+            aria-label="Adjacent posts"
+            class="mt-8 grid gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"
+          >
+            {prevPost ? (
+              <a
+                href={`/${prevPost.data.slug}`}
+                class="group rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-4 transition-colors hover:border-[var(--border-strong)]"
+              >
+                <span class="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  ← Previous
+                </span>
+                <p class="mt-1 text-sm font-medium text-[var(--text)] group-hover:text-[var(--accent)]">
+                  {prevPost.data.title}
+                </p>
+              </a>
+            ) : (
+              <div />
+            )}
+
+            {nextPost && (
+              <a
+                href={`/${nextPost.data.slug}`}
+                class="group rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] p-4 text-right transition-colors hover:border-[var(--border-strong)]"
+              >
+                <span class="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  Next →
+                </span>
+                <p class="mt-1 text-sm font-medium text-[var(--text)] group-hover:text-[var(--accent)]">
+                  {nextPost.data.title}
+                </p>
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </article>
+
+    {hasToc && <TableOfContents headings={headings} />}
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    // Heading anchor links (#) on h2/h3
+    document.querySelectorAll('.editorial-prose h2[id], .editorial-prose h3[id]').forEach((heading) => {
+      if (heading.querySelector('.heading-anchor')) return;
+      const id = heading.getAttribute('id');
+      if (!id) return;
+      const anchor = document.createElement('a');
+      anchor.href = `#${id}`;
+      anchor.className = 'heading-anchor';
+      anchor.textContent = '#';
+      anchor.setAttribute('aria-label', `Link to section: ${heading.textContent || id}`);
+      anchor.addEventListener('click', () => {
+        const sectionUrl = `${window.location.origin}${window.location.pathname}#${id}`;
+        navigator.clipboard?.writeText(sectionUrl).catch(() => {});
+      });
+      heading.appendChild(anchor);
+    });
+
+    // Copy button for code blocks
+    document.querySelectorAll('.editorial-prose pre.astro-code').forEach((pre) => {
+      if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block-wrapper';
+      pre.parentNode?.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy-btn';
+      btn.textContent = 'Copy';
+      btn.setAttribute('aria-label', 'Copy code to clipboard');
+      btn.addEventListener('click', async () => {
+        const text = pre.textContent || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = 'Copied';
+          setTimeout(() => {
+            btn.textContent = 'Copy';
+          }, 1800);
+        } catch {
+          btn.textContent = 'Error';
+        }
+      });
+      wrapper.appendChild(btn);
+    });
+
+    // Copy post URL button
+    const copyLinkBtn = document.getElementById('copy-link-btn');
+    copyLinkBtn?.addEventListener('click', async () => {
+      const url = copyLinkBtn.getAttribute('data-url') || window.location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        const orig = copyLinkBtn.textContent;
+        copyLinkBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyLinkBtn.textContent = orig;
+        }, 1800);
+      } catch {
+        // ignore clipboard failure
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,117 @@
+media:
+  input: public/img
+  output: /img
+
+content:
+  - name: blog
+    label: Blog Posts
+    type: collection
+    path: src/content/blog
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, topic, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Summary (SEO & Subtitle)
+        type: text
+        required: true
+      - name: slug
+        label: URL Slug (no leading slash)
+        type: string
+        required: true
+      - name: date
+        label: Publish Date
+        type: date
+        required: true
+        options:
+          time: true
+      - name: updatedDate
+        label: Updated Date
+        type: date
+        required: false
+        options:
+          time: true
+      - name: topic
+        label: Topic
+        type: string
+        default: Engineering
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: draft
+        label: Draft (Hidden)
+        type: boolean
+        default: false
+      - name: body
+        label: Content
+        type: rich-text
+
+  - name: projects
+    label: Projects
+    type: collection
+    path: src/content/projects
+    format: json
+    view:
+      fields: [title, status, order]
+      primary: title
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: slug
+        label: Slug
+        type: string
+        required: true
+      - name: tagline
+        label: Short Tagline
+        type: string
+        required: true
+      - name: description
+        label: Full Description
+        type: text
+        required: true
+      - name: url
+        label: Live URL
+        type: string
+        required: true
+      - name: repoUrl
+        label: Repository URL
+        type: string
+        required: false
+      - name: logo
+        label: Logo Path
+        type: string
+        required: true
+      - name: logoBg
+        label: Logo Background Color
+        type: string
+        default: "#09090b"
+      - name: stack
+        label: Tech Stack
+        type: string
+        list: true
+      - name: status
+        label: Status
+        type: select
+        options:
+          values: [Active, Open Source, In Redesign]
+        default: Active
+      - name: order
+        label: Display Order
+        type: number
+        default: 10
+      - name: relatedPostSlug
+        label: Related Post Slug
+        type: string
+        required: false
